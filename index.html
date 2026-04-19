@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Attendance — OTC & Parapharmaceuticals</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0D2D6B;
+    --navy2: #1a3d80;
+    --teal: #0A7E8C;
+    --teal2: #12a3b5;
+    --fever: #C0392B;
+    --fever-light: #fdf2f2;
+    --fever-mid: #fde8e8;
+    --ar: #1A5276;
+    --ar-light: #eef4fb;
+    --ar-mid: #daeaf7;
+    --yellow: #FFD166;
+    --guest: #fffbee;
+    --guest-border: #f0d980;
+    --bg: #f0f3fa;
+    --card: #ffffff;
+    --border: #dce4f5;
+    --text: #0f1d3e;
+    --muted: #6b7a99;
+    --row-even: #f7f9ff;
+    --tick-size: 28px;
+    --radius: 12px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* ── TOP BAR ── */
+  .top-bar {
+    background: var(--navy);
+    color: white;
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 3px 16px rgba(13,45,107,0.25);
+  }
+  .top-bar-left { display: flex; align-items: center; gap: 12px; }
+  .app-title { font-size: 15px; font-weight: 700; letter-spacing: 0.02em; }
+  .app-sub { font-size: 11px; color: rgba(255,255,255,0.55); font-weight: 400; }
+  .top-bar-right { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+  .btn-export {
+    background: var(--yellow);
+    color: var(--navy);
+    border: none;
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s;
+    letter-spacing: 0.02em;
+  }
+  .btn-export:hover { background: #ffc930; transform: translateY(-1px); }
+
+  .btn-clear {
+    background: rgba(255,255,255,0.12);
+    color: rgba(255,255,255,0.8);
+    border: 1px solid rgba(255,255,255,0.2);
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .btn-clear:hover { background: rgba(255,255,255,0.2); }
+
+  /* ── SECTION TABS ── */
+  .tabs-wrap {
+    background: white;
+    border-bottom: 2px solid var(--border);
+    padding: 0 16px;
+    display: flex;
+    gap: 4px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .tab {
+    padding: 12px 20px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    white-space: nowrap;
+    transition: all 0.2s;
+    user-select: none;
+  }
+  .tab:hover { color: var(--navy); }
+  .tab.active {
+    color: var(--navy);
+    border-bottom-color: var(--teal);
+  }
+  .tab .badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--bg);
+    color: var(--muted);
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 7px;
+    margin-left: 6px;
+    transition: all 0.2s;
+  }
+  .tab.active .badge { background: var(--teal); color: white; }
+
+  /* ── SECTION PANEL ── */
+  .section-panel { display: none; padding: 16px; }
+  .section-panel.active { display: block; }
+
+  /* ── SECTION HEADER CARD ── */
+  .section-header {
+    background: linear-gradient(135deg, var(--navy) 0%, var(--navy2) 100%);
+    border-radius: var(--radius);
+    padding: 18px 22px;
+    margin-bottom: 16px;
+    color: white;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 14px;
+    box-shadow: 0 4px 20px rgba(13,45,107,0.2);
+  }
+  .section-header h2 { font-size: 18px; font-weight: 700; margin-bottom: 4px; }
+  .section-header p { font-size: 12px; color: rgba(255,255,255,0.6); }
+
+  .lecture-pills { display: flex; gap: 10px; flex-wrap: wrap; }
+  .lec-pill {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    border-radius: 50px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .lec-pill.fever { background: rgba(192,57,43,0.85); color: white; }
+  .lec-pill.ar    { background: rgba(26,82,118,0.85);  color: white; }
+  .lec-pill .count { background: rgba(255,255,255,0.25); border-radius: 20px; padding: 2px 8px; font-family: 'DM Mono', monospace; font-size: 11px; }
+
+  /* ── STATS STRIP ── */
+  .stats-strip {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  @media (max-width: 600px) { .stats-strip { grid-template-columns: repeat(2, 1fr); } }
+  .stat-card {
+    background: white;
+    border-radius: 10px;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    text-align: center;
+  }
+  .stat-card .val { font-size: 22px; font-weight: 700; font-family: 'DM Mono', monospace; }
+  .stat-card .lbl { font-size: 10px; color: var(--muted); font-weight: 500; text-transform: uppercase; letter-spacing: 0.06em; margin-top: 2px; }
+  .stat-card.fever-stat .val { color: var(--fever); }
+  .stat-card.ar-stat .val    { color: var(--ar); }
+  .stat-card.present-stat .val { color: #1a7a4a; }
+  .stat-card.total-stat .val { color: var(--navy); }
+
+  /* ── SEARCH ── */
+  .search-wrap {
+    margin-bottom: 12px;
+    position: relative;
+  }
+  .search-wrap input {
+    width: 100%;
+    padding: 10px 16px 10px 38px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    background: white;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .search-wrap input:focus { border-color: var(--teal); }
+  .search-icon {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    font-size: 15px;
+    pointer-events: none;
+  }
+
+  /* ── TABLE ── */
+  .table-wrap {
+    background: white;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    overflow: hidden;
+    box-shadow: 0 2px 12px rgba(13,45,107,0.06);
+    overflow-x: auto;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 520px;
+  }
+
+  /* Header */
+  thead tr.thead-top th {
+    background: var(--navy);
+    color: white;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 10px 10px;
+    border-bottom: none;
+  }
+  thead tr.thead-top th.absent-group {
+    background: #7B0000;
+    text-align: center;
+  }
+
+  thead tr.thead-sub th {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 7px 8px;
+    text-align: center;
+    border-bottom: 3px solid var(--border);
+  }
+  thead tr.thead-sub th.fever-col { background: #fdeded; color: var(--fever); border-top: 2px solid var(--fever); }
+  thead tr.thead-sub th.ar-col    { background: #e8f0fb; color: var(--ar);    border-top: 2px solid var(--ar); }
+  thead tr.thead-sub th.note-col  { background: #f5f5f5; color: #555; }
+
+  /* Rows */
+  tbody tr {
+    border-bottom: 1px solid var(--border);
+    transition: background 0.1s;
+  }
+  tbody tr:hover { background: #f0f4ff !important; }
+  tbody tr.even { background: var(--row-even); }
+  tbody tr.odd  { background: white; }
+  tbody tr.guest-row { background: var(--guest) !important; }
+  tbody tr.guest-row:hover { background: #fff6d0 !important; }
+  tbody tr.hidden { display: none; }
+
+  td {
+    padding: 6px 8px;
+    vertical-align: middle;
+    font-size: 13px;
+  }
+
+  td.td-no {
+    text-align: center;
+    color: var(--muted);
+    font-size: 12px;
+    font-family: 'DM Mono', monospace;
+    width: 38px;
+    min-width: 38px;
+  }
+
+  td.td-id {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--teal);
+    font-weight: 500;
+    white-space: nowrap;
+    width: 90px;
+  }
+  .guest-row td.td-id { color: #b8860b; }
+
+  td.td-name {
+    direction: rtl;
+    text-align: right;
+    font-size: 13.5px;
+    color: var(--text);
+    min-width: 200px;
+  }
+  .guest-row td.td-name { color: #8B6000; font-style: italic; }
+
+  td.td-tick {
+    text-align: center;
+    width: 68px;
+    min-width: 60px;
+    padding: 4px;
+  }
+
+  td.td-note {
+    width: 100px;
+  }
+  td.td-note input {
+    width: 100%;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 5px 7px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 11px;
+    background: transparent;
+    color: var(--text);
+    outline: none;
+  }
+  td.td-note input:focus { border-color: var(--teal); background: white; }
+
+  /* ── TICK BUTTON ── */
+  .tick-btn {
+    width: var(--tick-size);
+    height: var(--tick-size);
+    border-radius: 6px;
+    border: 2px solid #cdd5e8;
+    background: white;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    transition: all 0.15s cubic-bezier(0.34, 1.56, 0.64, 1);
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    flex-shrink: 0;
+  }
+  .tick-btn:hover { transform: scale(1.1); border-color: #999; }
+  .tick-btn:active { transform: scale(0.95); }
+
+  .tick-btn.absent-fever {
+    background: var(--fever);
+    border-color: var(--fever);
+    color: white;
+    box-shadow: 0 2px 8px rgba(192,57,43,0.4);
+  }
+  .tick-btn.absent-fever:hover { background: #a93226; }
+
+  .tick-btn.absent-ar {
+    background: var(--ar);
+    border-color: var(--ar);
+    color: white;
+    box-shadow: 0 2px 8px rgba(26,82,118,0.4);
+  }
+  .tick-btn.absent-ar:hover { background: #154360; }
+
+  /* Row highlight when any absent */
+  tbody tr.is-absent-fever td.fever-td { background: var(--fever-mid); }
+  tbody tr.is-absent-ar    td.ar-td    { background: var(--ar-mid); }
+
+  /* ── GUEST ID INPUT ── */
+  .guest-input {
+    border: 1px dashed var(--guest-border);
+    border-radius: 6px;
+    padding: 4px 6px;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    background: transparent;
+    color: #8B6000;
+    width: 82px;
+    outline: none;
+  }
+  .guest-input:focus { border-color: #c8a000; background: white; }
+  .guest-name-input {
+    border: 1px dashed var(--guest-border);
+    border-radius: 6px;
+    padding: 4px 6px;
+    font-size: 12px;
+    background: transparent;
+    color: #8B6000;
+    width: 100%;
+    outline: none;
+    direction: rtl;
+    text-align: right;
+  }
+  .guest-name-input:focus { border-color: #c8a000; background: white; }
+
+  /* ── DATE INPUT ── */
+  .date-row {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+  .date-field {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 14px;
+    flex: 1;
+    min-width: 200px;
+  }
+  .date-field label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; white-space: nowrap; }
+  .date-field label.fever { color: var(--fever); }
+  .date-field label.ar    { color: var(--ar); }
+  .date-field input[type=date] {
+    border: none; outline: none;
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    color: var(--text);
+    background: transparent;
+    flex: 1;
+  }
+
+  /* ── PRINT ── */
+  @media print {
+    body { background: white; }
+    .top-bar, .tabs-wrap, .search-wrap, .date-row, .btn-export, .btn-clear { display: none !important; }
+    .section-panel { display: none !important; }
+    .section-panel.print-target { display: block !important; padding: 0; }
+    .table-wrap { box-shadow: none; border: 1px solid #ccc; }
+    .tick-btn { border: 1.5px solid #999; }
+    .tick-btn.absent-fever { background: #ffcccc !important; color: #900 !important; -webkit-print-color-adjust: exact; }
+    .tick-btn.absent-ar    { background: #cce0ff !important; color: #003366 !important; -webkit-print-color-adjust: exact; }
+    @page { margin: 1cm; size: A4 portrait; }
+  }
+
+  /* ── TOAST ── */
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: var(--navy);
+    color: white;
+    padding: 10px 18px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 500;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: all 0.25s;
+    z-index: 9999;
+    pointer-events: none;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  /* ── FILTER CHIPS ── */
+  .filter-row { display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+  .chip {
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1.5px solid var(--border);
+    background: white;
+    color: var(--muted);
+    transition: all 0.15s;
+    user-select: none;
+  }
+  .chip:hover { border-color: var(--teal); color: var(--teal); }
+  .chip.active-filter { background: var(--teal); color: white; border-color: var(--teal); }
+  .chip.fever-chip.active-filter { background: var(--fever); border-color: var(--fever); }
+  .chip.ar-chip.active-filter { background: var(--ar); border-color: var(--ar); }
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <div class="top-bar-left">
+    <div>
+      <div class="app-title">📋 OTC Attendance</div>
+      <div class="app-sub">Dr. Samar Melhem · University of Jordan</div>
+    </div>
+  </div>
+  <div class="top-bar-right">
+    <button class="btn-clear" onclick="clearSection()">Clear Section</button>
+    <button class="btn-export" onclick="exportCSV()">⬇ Export CSV</button>
+    <button class="btn-export" onclick="window.print()">🖨 Print</button>
+  </div>
+</div>
+
+<div class="tabs-wrap" id="tabs"></div>
+<div id="panels"></div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const SECTIONS_DATA = {"1": [{"id": "0206424", "name": "أحمد عبدالله عبدالقادر مقطوف سالم"}, {"id": "0210888", "name": "ديما خليل يونس يونس"}, {"id": "0211370", "name": "قصي حسام الدين هارون ابو شقره"}, {"id": "0211451", "name": "لينا بسام علي علاونه"}, {"id": "0212297", "name": "وسن بشر عارف الربابعه"}, {"id": "0213263", "name": "جنان فؤاد محارب العليمي"}, {"id": "0213702", "name": "لين مهند خالد ابو فرحه"}, {"id": "0213882", "name": "سنار سمير حلمي خليل"}, {"id": "0214538", "name": "رهف احمد محمد فوزى شلبي"}, {"id": "0214823", "name": "ليان اياد عبد الرحيم نصرالله"}, {"id": "0214851", "name": "منى عازم عبدالله الخريشه"}, {"id": "0215086", "name": "آية الله محمد عبد الرحمن المهايره"}, {"id": "0215088", "name": "مؤيد محمود عبد الله الجعافره"}, {"id": "0215134", "name": "ساره عبد الله محمد النجادات"}, {"id": "0215385", "name": "مرح احمد ابراهيم سلامه"}, {"id": "0215400", "name": "رزان سفيان رشيد عوض"}, {"id": "0215447", "name": "لما عمار احمد حامد"}, {"id": "0215456", "name": "نور محمد فيصل الصباغ"}, {"id": "0215655", "name": "دانا زياد سعيد كوكش"}, {"id": "0215662", "name": "رشا فادى محمد ابو عوده"}, {"id": "0215681", "name": "جنان طارق احمد حجازي"}, {"id": "0215942", "name": "جود نسيم عادل شاهين"}, {"id": "0215949", "name": "بسمه ماهر طاهر الزعبي"}, {"id": "0216241", "name": "ديما عاطف احمد المساعفه"}, {"id": "0216687", "name": "صبا جمال محمود البيراوى"}, {"id": "0216773", "name": "لين ايمن محمود الشايب"}, {"id": "0217146", "name": "الاء زياد شريف الشرافي"}, {"id": "0217265", "name": "عائشه طارق راغب العتيبي"}, {"id": "0217826", "name": "يمنى محمد ابراهيم الخليفات"}, {"id": "0217868", "name": "مريم عمران محمد احمد"}, {"id": "0217945", "name": "راما طارق احمد الهريني"}, {"id": "0217975", "name": "حمزه عصام جميل الصمادى"}, {"id": "0218048", "name": "رزان جواد طالب البكري"}, {"id": "0218108", "name": "يزن علي بدر البطاينه"}, {"id": "0218268", "name": "خديجه ماجد محمد ابو فارع"}, {"id": "0218674", "name": "سوسن ناصر عبد القادر السويلميين"}, {"id": "0218859", "name": "نبيل عبد اللطيف عبد اللطيف الدحله"}, {"id": "0219046", "name": "يزن رافت غالب المعلواني"}, {"id": "0219264", "name": "جنى فارس صالح ابو حسان"}, {"id": "0219310", "name": "شيماء مختار عمر الشنقيطي"}, {"id": "0219479", "name": "بشرى جمال ابراهيم ابو عوض"}, {"id": "0219531", "name": "رغد عبد الحكيم عبد المؤمن حجاز"}, {"id": "0219988", "name": "راما عبدالله عبدالسلام حراحشه"}, {"id": "0220168", "name": "عبدالرزاق عمار يوسف أحمد"}, {"id": "0222731", "name": "عبد الرحمن عبد الله عطا القنه"}, {"id": "2200229", "name": "قصي جمال جوده صافي"}, {"id": "2200410", "name": "تسنيم حسين محمد النشاش"}, {"id": "2200669", "name": "راما عمر عبد الله ناصر"}, {"id": "2200765", "name": "محمد خليل محمد الحليق"}, {"id": "2210258", "name": "لين اسامه اسماعيل بنات"}, {"id": "2210260", "name": "ماريا فؤاد فرح حبش"}, {"id": "2210420", "name": "راما يوسف عبد الرحمن نمر"}, {"id": "2210707", "name": "عائشه نبيل عبد الله ابو حيانه"}, {"id": "2210880", "name": "نور احمد ابراهيم ابوقاسم"}, {"id": "2211001", "name": "سوار خالد سالم الخطيب"}, {"id": "2211667", "name": "هلا سند فوزى ابو حماده"}, {"id": "2212248", "name": "ميسم مصطفى سلامه عوامله"}, {"id": "2212451", "name": "وسن ياسر نمر زيدان"}, {"id": "2212457", "name": "زينه اكرم خليل عرب"}, {"id": "2212492", "name": "حنين ياسر محمد الزبون"}, {"id": "2212500", "name": "اماني بسام علي ابو نصير"}, {"id": "2212511", "name": "اسامة محمد حامد حسين"}, {"id": "2212616", "name": "وئام عاطف عبد الهادى العدوان"}, {"id": "2212641", "name": "نور عقاب نايل البقور"}, {"id": "2212648", "name": "دانيه عواد محمد الشوابكه"}, {"id": "2212649", "name": "وفاء راجي محمد الدغداشي"}, {"id": "0210940", "name": "زكي ابراهيم زكي صالح"}, {"id": "0217706", "name": "غدير رياض مفلح ابو عسلا"}, {"id": "0218566", "name": "رؤى ضيف الله عودة ابو صعيليك"}, {"id": "2210087", "name": "مرام تحسين الشديفات"}, {"id": "0213638", "name": "لين هشام عبد العزيز الخوالدة"}, {"id": "0213602", "name": "صباح سليمان الضلع"}, {"id": "", "name": "Guest 1", "isGuest": true}, {"id": "", "name": "Guest 2", "isGuest": true}, {"id": "", "name": "Guest 3", "isGuest": true}, {"id": "", "name": "Guest 4", "isGuest": true}, {"id": "", "name": "Guest 5", "isGuest": true}, {"id": "", "name": "Guest 6", "isGuest": true}, {"id": "", "name": "Guest 7", "isGuest": true}, {"id": "", "name": "Guest 8", "isGuest": true}, {"id": "", "name": "Guest 9", "isGuest": true}, {"id": "", "name": "Guest 10", "isGuest": true}], "2": [{"id": "0165039", "name": "هبه خالد صابر حماده"}, {"id": "0190581", "name": "صلاح /احمد رامي/ هارون"}, {"id": "0199407", "name": "لين هاشم مفلح الشياب"}, {"id": "0209388", "name": "ديمه موفق عبد الحميد ريان"}, {"id": "0211194", "name": "نور حسام محمود البلبل"}, {"id": "0211204", "name": "عبد الرحمن ايمن كمال صبرى"}, {"id": "0211272", "name": "نور عاطف عبد الله الرويضان"}, {"id": "0211339", "name": "مايا ماجد محمود سيف"}, {"id": "0211652", "name": "عمر فارس محمد علي بايزيد"}, {"id": "0212027", "name": "جمان محمد يعقوب حسان"}, {"id": "0212110", "name": "حلا محمد يوسف منصور"}, {"id": "0212607", "name": "روز زيدون خيرى زيد الكيلاني"}, {"id": "0213632", "name": "شهد عبد الفتاح داود الخياط"}, {"id": "0213640", "name": "فرح محمد رامي نبيل ابو مغلي"}, {"id": "0213684", "name": "ايهم زياد محمد شاهين"}, {"id": "0213742", "name": "لانا مهدى ابصيص الطقاطقه"}, {"id": "0214277", "name": "ايه رائد محمد رشاد صلاح"}, {"id": "0217228", "name": "ملك اسعد رشدى محفوظ"}, {"id": "0217724", "name": "داليا سفيان فؤاد المريدي"}, {"id": "0218652", "name": "يزن ايمن عبد الله عطيات"}, {"id": "0219701", "name": "نور دريد احمد خريس"}, {"id": "0220003", "name": "ظافر نواف ضافر سلمان العصيمي"}, {"id": "0220118", "name": "خديجة علي محمد فيروز"}, {"id": "0220206", "name": "محمد فهد عبدالله الرشيد"}, {"id": "0220209", "name": "خلود شايع عبدالله عبدالمجيد"}, {"id": "0220301", "name": "ريم سعود مهوس السعيدى"}, {"id": "0220533", "name": "الجازي احمد عجيل الخالدي"}, {"id": "0222222", "name": "علي مراد عثمان البرغوثي"}, {"id": "0222652", "name": "ملاك خالد عيسى عمرو"}, {"id": "0223560", "name": "علي ناصر علي العواوده"}, {"id": "0224149", "name": "محمود عماد محمود عمر"}, {"id": "0224884", "name": "محمود مجدي محمود الخليلي"}, {"id": "0225418", "name": "انس محمد صبحي طه"}, {"id": "0226371", "name": "نايل فؤاد سليمان سليمان"}, {"id": "0227517", "name": "اديب بشار اديب ذياب"}, {"id": "0227521", "name": "شهد بلال علي النجداوى"}, {"id": "0229004", "name": "خالد احمد خالد الزاهرى"}, {"id": "0235925", "name": "بتول محمد وحيد عطوان"}, {"id": "0238563", "name": "الاء مسلم عبد المهدي اللوانسه"}, {"id": "0239264", "name": "مجد عمر عبد الله الدجاني"}, {"id": "2191207", "name": "اسماء طارق عبد المهدى عليان"}, {"id": "2191537", "name": "نرجس ماجد حميد حمود"}, {"id": "2200777", "name": "ميسم منصور محمد النسور"}, {"id": "2210699", "name": "جمانه ياسين محمد النعانعه"}, {"id": "2211124", "name": "شهد عمر وديع نعمان"}, {"id": "2211126", "name": "صبا صالح محمد النعيمات"}, {"id": "2212572", "name": "حمزه عدنان محمد سعاده"}, {"id": "2220211", "name": "رايه طاهر ياسر شموط"}, {"id": "2220305", "name": "رغد طارق عبد الرحمن التوتنجي"}, {"id": "2221553", "name": "جود زياد محمد قديسات"}, {"id": "2221658", "name": "حلا خالد هاشم نجار"}, {"id": "2221773", "name": "بانه محمد يوسف قطيشات"}, {"id": "2221846", "name": "ساره احمد طالب الدحيات"}, {"id": "213504", "name": "فيء خالد كلبونة"}, {"id": "208099", "name": "ريناد جمال مصلح"}, {"id": "2213342", "name": "ضحى ضياء الهندي"}, {"id": "2211186", "name": "محمد نبيل ابو هلال"}, {"id": "216488", "name": "ليث محمد اسماعيل جاد الله"}, {"id": "217729", "name": "هبة كمال جابر الهمشري"}, {"id": "", "name": "Guest 1", "isGuest": true}, {"id": "", "name": "Guest 2", "isGuest": true}, {"id": "", "name": "Guest 3", "isGuest": true}, {"id": "", "name": "Guest 4", "isGuest": true}, {"id": "", "name": "Guest 5", "isGuest": true}, {"id": "", "name": "Guest 6", "isGuest": true}, {"id": "", "name": "Guest 7", "isGuest": true}, {"id": "", "name": "Guest 8", "isGuest": true}, {"id": "", "name": "Guest 9", "isGuest": true}, {"id": "", "name": "Guest 10", "isGuest": true}], "3": [{"id": "0190318", "name": "زينب احمد احسان احسان"}, {"id": "0194925", "name": "رند محمود محمد البزايعه"}, {"id": "0194993", "name": "تسنيم عثمان عبدربه بصبوص"}, {"id": "0203281", "name": "البراء مراد محمود يعقوب"}, {"id": "0203367", "name": "دالين بلال سعيد سعيد"}, {"id": "0203749", "name": "لين زياد ابراهيم الكيالي"}, {"id": "0203919", "name": "منار لؤي عبد الرحمن العرموطي"}, {"id": "0204659", "name": "شيماء يوسف حسن شحاده"}, {"id": "0204985", "name": "سلمى عبد السلام احمد الشبول"}, {"id": "0205076", "name": "راشد رائد خليل السوالقه"}, {"id": "0210290", "name": "جنى فاروق محمد الحجي"}, {"id": "0210799", "name": "مريم أحمد جابر زكري"}, {"id": "0211344", "name": "رزان احمد عبد صياحين"}, {"id": "0211499", "name": "ميس حسين شاتي الشرعه"}, {"id": "0212029", "name": "غيد عمرو محمد وليد موسى"}, {"id": "0212074", "name": "هيفاء كمال اسماعيل قداده"}, {"id": "0212367", "name": "رانيا خميس محمود الشطل"}, {"id": "0212435", "name": "نور محمد مشهور البصول"}, {"id": "0212501", "name": "سرى ياسر باسم حسن عجينه"}, {"id": "0212561", "name": "هبة الله نوفان عبدالفتاح الخشمان"}, {"id": "0212574", "name": "جمان بهاءالدين عبد الرحيم البستنجي"}, {"id": "0212893", "name": "صفا مالك عبد المجيد الرشدان"}, {"id": "0212930", "name": "همس سلامه ابراهيم السكارنه"}, {"id": "0213166", "name": "لجين رائد عبد الفتاح الطويل"}, {"id": "0213170", "name": "شهد نادر صالح الذنيبات"}, {"id": "0213444", "name": "ساره ماهر صالح حمد"}, {"id": "0213527", "name": "سيبسا محمد منصور باكير"}, {"id": "0213981", "name": "مرح احمد محمد امين البخارى"}, {"id": "0214042", "name": "هيا قاسم محمد ياسين"}, {"id": "0214169", "name": "جود عبد الناصر محمود ابو شاور"}, {"id": "0214962", "name": "ربى امين محمد ابراهيم"}, {"id": "0214967", "name": "حلا شريف فيصل الموسى"}, {"id": "0215098", "name": "ليان عدنان محمد الصليبي"}, {"id": "0215322", "name": "ديما عادل غالب الرواشده"}, {"id": "0215526", "name": "رنيم يوسف عبد الرحمن نمر"}, {"id": "0215687", "name": "ليان هاني محمد سلامه"}, {"id": "0215864", "name": "تسنيم محمد يوسف عبد الله"}, {"id": "0216637", "name": "رغد عامر موسى قاقيش"}, {"id": "0216715", "name": "اميمه عارف محمد الطرابلسي"}, {"id": "0216838", "name": "ايه وليد حسين مصلح"}, {"id": "0217072", "name": "جنى بهاء فهر المهتدي"}, {"id": "0217238", "name": "سميه محمد حسين الزغول"}, {"id": "0217532", "name": "رؤى حسام حسني الرشيد"}, {"id": "0217663", "name": "صفاء عبد الوهاب محمود حسين"}, {"id": "0217828", "name": "دانا عدنان مصطفى داود"}, {"id": "0217952", "name": "هيثم حسين عبد القادر الصعوب"}, {"id": "0218277", "name": "سندس ناصر مصطفى الحوساني"}, {"id": "0218285", "name": "جنى عصام ياسر حسين"}, {"id": "0218574", "name": "نهى نافز نمر علي"}, {"id": "0219095", "name": "دانيه فايز محمد اللوزي"}, {"id": "0219113", "name": "اسيل محمد ابراهيم قطيشات"}, {"id": "0219595", "name": "آيه عقاب خليل المصرى"}, {"id": "0219634", "name": "تيا اسامه عاصي المدانات"}, {"id": "0219899", "name": "ابراهيم ناصر ابراهيم النعيمي"}, {"id": "0223253", "name": "معاذ مراد معاذ خضرا"}, {"id": "2210001", "name": "رناء حسام محمد الفضيلات"}, {"id": "2210181", "name": "ناريمان باسم امين الشرفاء"}, {"id": "2210223", "name": "الين حازم حسن عرار"}, {"id": "2210337", "name": "دعاء عوض حسن الطراونه"}, {"id": "2210363", "name": "نور عمر محمد البطاينه"}, {"id": "2210496", "name": "لبنى شوكت عبد القادر البطوش"}, {"id": "2211022", "name": "رزان معتصم اسماعيل ارحيمه"}, {"id": "2211441", "name": "رغد محمد احمد عوده"}, {"id": "2211868", "name": "سيف عماد حسن الجمل"}, {"id": "2211911", "name": "امل خالد عطا الله الخوالده"}, {"id": "2212144", "name": "ايناس محمود درويش العودات"}, {"id": "2212226", "name": "بسمه محمد كامل حمدان"}, {"id": "2212294", "name": "حلا مصطفى عبد القادر القضاه"}, {"id": "2212488", "name": "روند رعد سلامه الهباهبه"}, {"id": "2212613", "name": "حلا علاء يحيى الدبعي"}, {"id": "2212670", "name": "إسراء ياسر حسن العوض"}, {"id": "2212784", "name": "داليا حسام الدين ثامر الجبوري"}, {"id": "2221898", "name": "هيا عايد مهلى عماش الحربى"}, {"id": "0215941", "name": "اريج ياسر عبد الرحمن عبد الجليل"}, {"id": "0214258", "name": "سارة اسامة عبد الله مقداد"}, {"id": "0213079", "name": "شهد اسامة العمرية"}, {"id": "0217242", "name": "غادة الشيخ قاسم"}, {"id": "0214094", "name": "لمى رائد علي ددوخ"}, {"id": "0214302", "name": "اية احمد نجم"}, {"id": "0214405", "name": "نتاشا اسامة عيسى مرجي"}, {"id": "", "name": "Guest 1", "isGuest": true}, {"id": "", "name": "Guest 2", "isGuest": true}, {"id": "", "name": "Guest 3", "isGuest": true}, {"id": "", "name": "Guest 4", "isGuest": true}, {"id": "", "name": "Guest 5", "isGuest": true}, {"id": "", "name": "Guest 6", "isGuest": true}, {"id": "", "name": "Guest 7", "isGuest": true}, {"id": "", "name": "Guest 8", "isGuest": true}, {"id": "", "name": "Guest 9", "isGuest": true}, {"id": "", "name": "Guest 10", "isGuest": true}], "4": [{"id": "0186318", "name": "هدى حسام عبدالكريم عبدالكريم"}, {"id": "0205144", "name": "سعود عبدالرزاق هايل السرور"}, {"id": "0208334", "name": "رزان مهند محمد الرحاحله"}, {"id": "0209781", "name": "عالية بنت فالح بن محمد العتيبي"}, {"id": "0210492", "name": "ادم مطلق"}, {"id": "0212211", "name": "ديما سامي منسي المناصير"}, {"id": "0212243", "name": "ماسه رامي علي المشني"}, {"id": "0213090", "name": "ساره خالد علي القدومي"}, {"id": "0214302", "name": "آيه احمد علي نجم"}, {"id": "0214405", "name": "نتاشا اسامه عيسى مرجي"}, {"id": "0214988", "name": "تسنيم حازم محمود الدباس"}, {"id": "0215039", "name": "لين زيد محمد المجالي"}, {"id": "0215218", "name": "رهف اسامه علي الغانم"}, {"id": "0215366", "name": "نور خالد منير العتوم"}, {"id": "0215518", "name": "روز عماد احمد شوقي الشيشاني"}, {"id": "0216037", "name": "محمود محمد محمود حمد"}, {"id": "0216920", "name": "محمد غالب سالم عمايره"}, {"id": "0216994", "name": "حذيفه احمد صالح الخوالده"}, {"id": "0217649", "name": "رؤى جهاد محمود العمله"}, {"id": "0219523", "name": "عبد الله علي عبد الله العدوان"}, {"id": "0219729", "name": "ساره محمود مشهور عتوم"}, {"id": "0221492", "name": "كنزي فراس سمير الزواتي"}, {"id": "0222328", "name": "احمد محمد احمد ابو حميدان"}, {"id": "0223139", "name": "جنى سامي عواد الخرابشه"}, {"id": "0224632", "name": "هناء احمد حسن سعاده"}, {"id": "0225865", "name": "وسيم علي عيسى القطيشات"}, {"id": "0226141", "name": "دانيه عصام محمد منصور"}, {"id": "0227138", "name": "كيوان محمد عاطف كيوان"}, {"id": "0227487", "name": "ملك عبد الرحمن محمد اليخرى"}, {"id": "0227916", "name": "لين سامر كامل الشوبكي"}, {"id": "0227928", "name": "هديل احمد غالب العمري"}, {"id": "0228066", "name": "سلسبيل محمد يوسف الاخرس"}, {"id": "0228385", "name": "منذر موسى ابراهيم ابو ديه"}, {"id": "0228878", "name": "زهر جميل طلعت الوهر"}, {"id": "0228925", "name": "محمد ماهر احمد الصالح"}, {"id": "0229705", "name": "رهف ماجد عفيف الرزيه"}, {"id": "0229989", "name": "مها رائد محمود علوي"}, {"id": "0231022", "name": "ايه طلال سعيد الجهامنه"}, {"id": "0234090", "name": "هاله ابراهيم محمد محمد"}, {"id": "0236173", "name": "محمد عادل محمد الدعجه"}, {"id": "0236353", "name": "شمس محمد أحمد مكي"}, {"id": "0238877", "name": "عبدالعزيز عبدالجبار محسن كبيسي"}, {"id": "0239108", "name": "علي ابو ليل"}, {"id": "0249928", "name": "رقيه خالد محمد الزعبي"}, {"id": "2210231", "name": "وسن عمر عوض الجبره"}, {"id": "2210661", "name": "ايات احمد عبد القادر البكار"}, {"id": "2210829", "name": "سرى عامر محمود القطامين"}, {"id": "2211101", "name": "رهف يحيى عيد الشوبكي"}, {"id": "2211458", "name": "طه محمد طه ابو حسين"}, {"id": "2211596", "name": "سارة أبوفريح"}, {"id": "2211957", "name": "ساره عبدالله احمد الوريكات"}, {"id": "2211981", "name": "سيلين ناصر محمد الجزار"}, {"id": "2212461", "name": "نور علي عبد الله بني صخر"}, {"id": "2212499", "name": "رهف خالد رشاد السعده"}, {"id": "2212628", "name": "مريم فايز حسن ابو ريش"}, {"id": "2212645", "name": "ندى نوفان عطيه السعود"}, {"id": "2220102", "name": "خالد تيسير حسين ابوصافيه"}, {"id": "2220582", "name": "احمد ابراهيم عطا الله القرعان"}, {"id": "2221235", "name": "ليان نزير خميس عاشور"}, {"id": "2221251", "name": "وسام محمود سليمان القطيشات"}, {"id": "2221704", "name": "رزان فايز محمد المليطي"}, {"id": "", "name": "Guest 1", "isGuest": true}, {"id": "", "name": "Guest 2", "isGuest": true}, {"id": "", "name": "Guest 3", "isGuest": true}, {"id": "", "name": "Guest 4", "isGuest": true}, {"id": "", "name": "Guest 5", "isGuest": true}, {"id": "", "name": "Guest 6", "isGuest": true}, {"id": "", "name": "Guest 7", "isGuest": true}, {"id": "", "name": "Guest 8", "isGuest": true}, {"id": "", "name": "Guest 9", "isGuest": true}, {"id": "", "name": "Guest 10", "isGuest": true}]};
+
+const SECTION_COUNTS = {
+  "1": 72, "2": 59, "3": 80, "4": 61
+};
+
+let activeSection = "1";
+let filters = {};  // sec -> 'all' | 'fever' | 'ar'
+let searchQ = {};  // sec -> string
+
+function init() {
+  const tabs = document.getElementById("tabs");
+  const panels = document.getElementById("panels");
+
+  ["1","2","3","4"].forEach(sec => {
+    filters[sec] = "all";
+    searchQ[sec] = "";
+
+    // Tab
+    const tab = document.createElement("div");
+    tab.className = "tab" + (sec === "1" ? " active" : "");
+    tab.id = "tab-" + sec;
+    tab.innerHTML = `Section ${sec} <span class="badge" id="badge-${sec}">${SECTION_COUNTS[sec]}</span>`;
+    tab.onclick = () => switchTab(sec);
+    tabs.appendChild(tab);
+
+    // Panel
+    const panel = document.createElement("div");
+    panel.className = "section-panel" + (sec === "1" ? " active" : "");
+    panel.id = "panel-" + sec;
+    panel.innerHTML = buildPanel(sec);
+    panels.appendChild(panel);
+  });
+
+  loadState();
+}
+
+function buildPanel(sec) {
+  const enrolled = SECTION_COUNTS[sec];
+  return `
+    <div class="section-header">
+      <div>
+        <h2>Section ${sec}</h2>
+        <p>${enrolled} enrolled students · 10 guest rows</p>
+      </div>
+      <div class="lecture-pills">
+        <div class="lec-pill fever">🌡 Fever &nbsp;<span class="count" id="fever-count-${sec}">0</span> absent</div>
+        <div class="lec-pill ar">🤧 AR &amp; Colds &nbsp;<span class="count" id="ar-count-${sec}">0</span> absent</div>
+      </div>
+    </div>
+
+    <div class="date-row">
+      <div class="date-field">
+        <label class="fever">🌡 Fever Date</label>
+        <input type="date" id="fever-date-${sec}" onchange="saveState()">
+      </div>
+      <div class="date-field">
+        <label class="ar">🤧 AR &amp; Colds Date</label>
+        <input type="date" id="ar-date-${sec}" onchange="saveState()">
+      </div>
+    </div>
+
+    <div class="stats-strip">
+      <div class="stat-card total-stat">
+        <div class="val">${enrolled}</div>
+        <div class="lbl">Enrolled</div>
+      </div>
+      <div class="stat-card fever-stat">
+        <div class="val" id="stat-fever-${sec}">0</div>
+        <div class="lbl">Fever Absent</div>
+      </div>
+      <div class="stat-card ar-stat">
+        <div class="val" id="stat-ar-${sec}">0</div>
+        <div class="lbl">AR Absent</div>
+      </div>
+      <div class="stat-card present-stat">
+        <div class="val" id="stat-present-${sec}">${enrolled}</div>
+        <div class="lbl">Both Present</div>
+      </div>
+    </div>
+
+    <div class="filter-row">
+      <div class="chip active-filter" id="chip-all-${sec}" onclick="setFilter('${sec}','all')">All</div>
+      <div class="chip fever-chip" id="chip-fever-${sec}" onclick="setFilter('${sec}','fever')">🌡 Absent Fever</div>
+      <div class="chip ar-chip" id="chip-ar-${sec}" onclick="setFilter('${sec}','ar')">🤧 Absent AR</div>
+    </div>
+
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input type="text" placeholder="Search by name or ID…" oninput="handleSearch('${sec}', this.value)">
+    </div>
+
+    <div class="table-wrap">
+      <table id="table-${sec}">
+        <thead>
+          <tr class="thead-top">
+            <th>#</th>
+            <th>Student ID</th>
+            <th>Student Name / اسم الطالب</th>
+            <th colspan="2" class="absent-group">ABSENT ✗</th>
+            <th>Notes</th>
+          </tr>
+          <tr class="thead-sub">
+            <th></th><th></th><th></th>
+            <th class="fever-col">🌡 Fever</th>
+            <th class="ar-col">🤧 AR &amp; Colds</th>
+            <th class="note-col">Notes</th>
+          </tr>
+        </thead>
+        <tbody id="tbody-${sec}">
+          ${buildRows(sec)}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+function buildRows(sec) {
+  return SECTIONS_DATA[sec].map((s, idx) => {
+    const n = idx + 1;
+    const isGuest = s.isGuest;
+    const rowClass = isGuest ? "guest-row" : (n % 2 === 0 ? "even" : "odd");
+    const idCell = isGuest
+      ? `<input class="guest-input" placeholder="ID" data-sec="${sec}" data-idx="${idx}" data-field="id" onchange="updateGuest(this)" value="">`
+      : s.id;
+    const nameCell = isGuest
+      ? `<input class="guest-name-input" placeholder="اسم الضيف / Guest name" data-sec="${sec}" data-idx="${idx}" data-field="name" onchange="updateGuest(this)">`
+      : s.name;
+
+    return `
+      <tr class="${rowClass}" id="row-${sec}-${idx}" data-sec="${sec}" data-idx="${idx}" data-name="${s.name.toLowerCase()}" data-id="${s.id}">
+        <td class="td-no">${n}</td>
+        <td class="td-id">${idCell}</td>
+        <td class="td-name">${nameCell}</td>
+        <td class="td-tick fever-td" id="cell-fever-${sec}-${idx}">
+          <button class="tick-btn" id="btn-fever-${sec}-${idx}"
+            onclick="toggle('${sec}','${idx}','fever')" title="Mark absent - Fever">
+          </button>
+        </td>
+        <td class="td-tick ar-td" id="cell-ar-${sec}-${idx}">
+          <button class="tick-btn" id="btn-ar-${sec}-${idx}"
+            onclick="toggle('${sec}','${idx}','ar')" title="Mark absent - AR & Colds">
+          </button>
+        </td>
+        <td class="td-note"><input type="text" placeholder="…" id="note-${sec}-${idx}" onchange="saveState()" data-sec="${sec}" data-idx="${idx}"></td>
+      </tr>`;
+  }).join("");
+}
+
+// State: absent[sec][idx] = { fever: bool, ar: bool }
+const state = {};
+["1","2","3","4"].forEach(s => { state[s] = {}; });
+
+function toggle(sec, idx, lec) {
+  if (!state[sec][idx]) state[sec][idx] = { fever: false, ar: false };
+  state[sec][idx][lec] = !state[sec][idx][lec];
+  renderRow(sec, idx);
+  updateCounts(sec);
+  saveState();
+  showToast(state[sec][idx][lec]
+    ? `Marked absent (${lec === "fever" ? "Fever" : "AR & Colds"})`
+    : `Cleared absence`);
+}
+
+function renderRow(sec, idx) {
+  const s = state[sec][idx] || { fever: false, ar: false };
+  const row = document.getElementById(`row-${sec}-${idx}`);
+  const btnF = document.getElementById(`btn-fever-${sec}-${idx}`);
+  const btnA = document.getElementById(`btn-ar-${sec}-${idx}`);
+
+  btnF.className = "tick-btn" + (s.fever ? " absent-fever" : "");
+  btnF.textContent = s.fever ? "✕" : "";
+  btnA.className = "tick-btn" + (s.ar ? " absent-ar" : "");
+  btnA.textContent = s.ar ? "✕" : "";
+
+  if (row) {
+    row.classList.toggle("is-absent-fever", s.fever);
+    row.classList.toggle("is-absent-ar", s.ar);
+  }
+}
+
+function updateCounts(sec) {
+  const students = SECTIONS_DATA[sec];
+  const enrolled = SECTION_COUNTS[sec];
+  let feverCount = 0, arCount = 0, bothPresent = 0;
+  students.forEach((s, idx) => {
+    if (s.isGuest) return;
+    const a = state[sec][idx] || { fever: false, ar: false };
+    if (a.fever) feverCount++;
+    if (a.ar) arCount++;
+    if (!a.fever && !a.ar) bothPresent++;
+  });
+  document.getElementById(`fever-count-${sec}`).textContent = feverCount;
+  document.getElementById(`ar-count-${sec}`).textContent = arCount;
+  document.getElementById(`stat-fever-${sec}`).textContent = feverCount;
+  document.getElementById(`stat-ar-${sec}`).textContent = arCount;
+  document.getElementById(`stat-present-${sec}`).textContent = bothPresent;
+  // Update tab badge with total absences
+  const total = [...new Set([
+    ...Object.entries(state[sec]).filter(([i,a]) => a.fever && !SECTIONS_DATA[sec][i]?.isGuest).map(([i])=>i),
+    ...Object.entries(state[sec]).filter(([i,a]) => a.ar   && !SECTIONS_DATA[sec][i]?.isGuest).map(([i])=>i),
+  ])].length;
+  const badge = document.getElementById(`badge-${sec}`);
+  if (badge) {
+    badge.textContent = total > 0 ? `${total} absent` : enrolled;
+    badge.style.background = total > 0 ? "var(--fever)" : "";
+  }
+}
+
+function setFilter(sec, f) {
+  filters[sec] = f;
+  ["all","fever","ar"].forEach(t => {
+    const chip = document.getElementById(`chip-${t}-${sec}`);
+    if (chip) chip.className = "chip" + (t==="fever"?" fever-chip":t==="ar"?" ar-chip":"") + (t===f?" active-filter":"");
+  });
+  applyFilter(sec);
+}
+
+function applyFilter(sec) {
+  const f = filters[sec];
+  const q = (searchQ[sec] || "").toLowerCase();
+  SECTIONS_DATA[sec].forEach((s, idx) => {
+    const row = document.getElementById(`row-${sec}-${idx}`);
+    if (!row) return;
+    const a = state[sec][idx] || { fever: false, ar: false };
+    let show = true;
+    if (f === "fever" && !a.fever) show = false;
+    if (f === "ar"    && !a.ar)    show = false;
+    if (q) {
+      const nameMatch = s.name.toLowerCase().includes(q);
+      const idMatch   = s.id.includes(q);
+      if (!nameMatch && !idMatch) show = false;
+    }
+    row.classList.toggle("hidden", !show);
+  });
+}
+
+function handleSearch(sec, val) {
+  searchQ[sec] = val;
+  applyFilter(sec);
+}
+
+function updateGuest(el) {
+  const sec = el.dataset.sec;
+  const idx = parseInt(el.dataset.idx);
+  const field = el.dataset.field;
+  SECTIONS_DATA[sec][idx][field] = el.value;
+  // update data attrs for search
+  const row = document.getElementById(`row-${sec}-${idx}`);
+  if (row) {
+    if (field === "name") row.dataset.name = el.value.toLowerCase();
+    if (field === "id") row.dataset.id = el.value;
+  }
+  saveState();
+}
+
+function switchTab(sec) {
+  activeSection = sec;
+  document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+  document.querySelectorAll(".section-panel").forEach(p => p.classList.remove("active"));
+  document.getElementById("tab-" + sec).classList.add("active");
+  document.getElementById("panel-" + sec).classList.add("active");
+}
+
+function clearSection() {
+  const sec = activeSection;
+  if (!confirm(`Clear ALL absence marks for Section ${sec}?`)) return;
+  state[sec] = {};
+  SECTIONS_DATA[sec].forEach((s, idx) => { renderRow(sec, idx); });
+  updateCounts(sec);
+  saveState();
+  showToast("Section cleared");
+}
+
+// ── PERSIST ──
+function saveState() {
+  try {
+    const save = { state: {}, notes: {}, guests: {}, dates: {} };
+    ["1","2","3","4"].forEach(sec => {
+      save.state[sec] = state[sec];
+      const notesObj = {};
+      SECTIONS_DATA[sec].forEach((_, idx) => {
+        const el = document.getElementById(`note-${sec}-${idx}`);
+        if (el && el.value) notesObj[idx] = el.value;
+      });
+      save.notes[sec] = notesObj;
+      // guests
+      const guestObj = {};
+      SECTIONS_DATA[sec].forEach((s, idx) => {
+        if (s.isGuest) guestObj[idx] = { id: s.id, name: s.name };
+      });
+      save.guests[sec] = guestObj;
+      // dates
+      const fd = document.getElementById(`fever-date-${sec}`);
+      const ad = document.getElementById(`ar-date-${sec}`);
+      save.dates[sec] = { fever: fd ? fd.value : "", ar: ad ? ad.value : "" };
+    });
+    localStorage.setItem("otc_attendance_v2", JSON.stringify(save));
+  } catch(e) {}
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem("otc_attendance_v2");
+    if (!raw) return;
+    const save = JSON.parse(raw);
+    ["1","2","3","4"].forEach(sec => {
+      if (save.state && save.state[sec]) {
+        Object.assign(state[sec], save.state[sec]);
+      }
+      // render rows
+      SECTIONS_DATA[sec].forEach((_, idx) => { renderRow(sec, idx); });
+      updateCounts(sec);
+      // notes
+      if (save.notes && save.notes[sec]) {
+        Object.entries(save.notes[sec]).forEach(([idx, val]) => {
+          const el = document.getElementById(`note-${sec}-${idx}`);
+          if (el) el.value = val;
+        });
+      }
+      // guests
+      if (save.guests && save.guests[sec]) {
+        Object.entries(save.guests[sec]).forEach(([idx, g]) => {
+          SECTIONS_DATA[sec][idx].id = g.id;
+          SECTIONS_DATA[sec][idx].name = g.name;
+          const ni = document.querySelector(`input[data-sec="${sec}"][data-idx="${idx}"][data-field="name"]`);
+          const ii = document.querySelector(`input[data-sec="${sec}"][data-idx="${idx}"][data-field="id"]`);
+          if (ni) ni.value = g.name;
+          if (ii) ii.value = g.id;
+        });
+      }
+      // dates
+      if (save.dates && save.dates[sec]) {
+        const fd = document.getElementById(`fever-date-${sec}`);
+        const ad = document.getElementById(`ar-date-${sec}`);
+        if (fd) fd.value = save.dates[sec].fever || "";
+        if (ad) ad.value = save.dates[sec].ar || "";
+      }
+    });
+  } catch(e) {}
+}
+
+// ── EXPORT ──
+function exportCSV() {
+  const sec = activeSection;
+  const feverDate = document.getElementById(`fever-date-${sec}`)?.value || "";
+  const arDate    = document.getElementById(`ar-date-${sec}`)?.value || "";
+  const rows = ["#,Student ID,Student Name,Absent - Fever,Absent - AR & Colds,Notes"];
+  SECTIONS_DATA[sec].forEach((s, idx) => {
+    const a = state[sec][idx] || { fever: false, ar: false };
+    const note = document.getElementById(`note-${sec}-${idx}`)?.value || "";
+    const name = s.name.replace(/,/g, " ");
+    rows.push([idx+1, s.id, name, a.fever?"ABSENT":"", a.ar?"ABSENT":"", note].join(","));
+  });
+  rows.push("","");
+  rows.push(`Section,${sec}`);
+  rows.push(`Fever Date,${feverDate}`);
+  rows.push(`AR & Colds Date,${arDate}`);
+  rows.push(`Dr. Samar Melhem - University of Jordan`);
+  const blob = new Blob([rows.join("\n")], { type: "text/csv" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `Attendance_Section${sec}.csv`;
+  a.click();
+  showToast("CSV exported!");
+}
+
+// ── TOAST ──
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("show"), 1800);
+}
+
+init();
+</script>
+</body>
+</html>
